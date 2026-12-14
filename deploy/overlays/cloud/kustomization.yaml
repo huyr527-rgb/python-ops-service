@@ -11,7 +11,4 @@ patches:
 images:
   - name: ghcr.io/huyr527-rgb/python-ops-service
     newName: ghcr.io/huyr527-rgb/python-ops-service
-    newTag: 088de4bd359d0c9ec4cbe5784af83626ee0d9606
-  - name: ghcr.io/huyr527-rgb/python-ops-service-frontend
-    newName: ghcr.io/huyr527-rgb/python-ops-service-frontend
-    newTag: 088de4bd359d0c9ec4cbe5784af83626ee0d9606
+    newTag: a499df90a8a7f4d7b050adbfb02b2b84cc904bc1
