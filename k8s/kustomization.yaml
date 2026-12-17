@@ -9,3 +9,4 @@ resources:
   - hpa.yaml
   - pdb.yaml
   - network-policy.yaml
+  - resource-quota.yaml

@@ -40,3 +40,26 @@ def test_simulated_error_endpoint():
 
     assert response.status_code == 500
     assert response.get_json() == {"status": "simulated-error"}
+
+
+def test_auto_request_id_and_json_log(caplog):
+    with caplog.at_level("INFO"):
+        response = app.test_client().get("/healthz")
+
+    assert response.status_code == 200
+    request_id = response.headers.get("X-Request-ID")
+    assert request_id
+    assert len(request_id) == 32
+    assert any(request_id in record.message for record in caplog.records)
+
+
+def test_slow_endpoint_and_metrics_recording(monkeypatch):
+    monkeypatch.setattr("app.app.time.sleep", lambda _: None)
+    client = app.test_client()
+
+    slow = client.get("/slow")
+    assert slow.status_code == 200
+    assert slow.get_json() == {"status": "slow-response"}
+
+    metrics = client.get("/metrics").get_data(as_text=True)
+    assert 'path="/slow"' in metrics

@@ -75,6 +75,57 @@ Compare the application histogram with the end-to-end latency. The `/slow`
 endpoint intentionally blocks a synchronous worker and is useful for validating
 the alert path. Move real long-running work to a queue or background worker.
 
+## Common Pod failure scenarios
+
+Follow the triage flow **Alert -> Metrics -> Logs -> Pod events (`kubectl describe` / `kubectl logs`)**:
+
+### Probe failure (Readiness / Liveness)
+
+- **Symptom**: Pod stays `Running` with `0/1 Ready`, or restarts repeatedly when liveness fails.
+- **Simulate**: Point `readinessProbe.httpGet.path` to a non-existent path (e.g., `/bad-readyz`).
+- **Diagnose**:
+  ```bash
+  kubectl -n ops-demo describe pod -l app=python-ops-service
+  kubectl -n ops-demo logs -l app=python-ops-service --tail=100
+  ```
+  Look for `Readiness probe failed` or `Liveness probe failed` in `Events`.
+- **Resolve**: Fix the probe path/port/timeout in `k8s/deployment.yaml` and verify `/livez` and `/readyz` return `200`.
+
+### CrashLoopBackOff
+
+- **Symptom**: Pod status cycles through `Error` -> `CrashLoopBackOff` with increasing restart counts.
+- **Simulate**: Override container command to exit with a non-zero code (`["sh", "-c", "exit 1"]`).
+- **Diagnose**:
+  ```bash
+  kubectl -n ops-demo logs -l app=python-ops-service --previous
+  kubectl -n ops-demo describe pod -l app=python-ops-service
+  ```
+  Check `Last State: Terminated` and the exit code in `describe`, plus Python traceback in `--previous` logs.
+- **Resolve**: Fix the startup command, missing environment variables, or application exception, then redeploy or roll back.
+
+### OOMKilled
+
+- **Symptom**: Container terminates with `Reason: OOMKilled` (exit code `137`).
+- **Simulate**: Lower `resources.limits.memory` (e.g., `16Mi`) or allocate memory beyond the limit.
+- **Diagnose**:
+  ```bash
+  kubectl -n ops-demo describe pod -l app=python-ops-service
+  kubectl -n ops-demo top pods -l app=python-ops-service
+  ```
+  Confirm `Last State: Terminated (Reason: OOMKilled)` and inspect memory usage trends in Grafana/Prometheus.
+- **Resolve**: Increase `resources.limits.memory` in `k8s/deployment.yaml` or fix the memory leak in the application.
+
+### ImagePullBackOff
+
+- **Symptom**: Pod stays in `Pending` / `ImagePullBackOff` or `ErrImagePull`.
+- **Simulate**: Set `image` to a non-existent tag (e.g., `ghcr.io/huyr527-rgb/python-ops-service:nonexistent`).
+- **Diagnose**:
+  ```bash
+  kubectl -n ops-demo describe pod -l app=python-ops-service
+  ```
+  Check `Events` for `Failed to pull image` (wrong tag, registry auth failure, or network issue).
+- **Resolve**: Correct the image tag in `deploy/overlays/cloud/kustomization.yaml` or configure `imagePullSecrets` if the registry is private.
+
 ## Rollback
 
 Use the previous ReplicaSet for an immediate recovery:

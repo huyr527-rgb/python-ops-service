@@ -12,3 +12,77 @@ data:
         access: proxy
         url: http://prometheus.ops-demo.svc.cluster.local:9090
         isDefault: true
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+  namespace: ops-demo
+data:
+  python-ops-service.json: |
+    {
+      "title": "Python Ops Service & Pod Resources",
+      "uid": "python-ops-service",
+      "schemaVersion": 38,
+      "version": 1,
+      "refresh": "30s",
+      "panels": [
+        {
+          "id": 1,
+          "title": "Service Availability (up)",
+          "type": "stat",
+          "gridPos": { "x": 0, "y": 0, "w": 6, "h": 6 },
+          "targets": [
+            { "expr": "sum(up{job=\"python-ops-service\"})", "refId": "A" }
+          ]
+        },
+        {
+          "id": 2,
+          "title": "HTTP 5xx Error Rate",
+          "type": "timeseries",
+          "gridPos": { "x": 6, "y": 0, "w": 9, "h": 6 },
+          "targets": [
+            {
+              "expr": "sum(rate(http_requests_total{job=\"python-ops-service\",status=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total{job=\"python-ops-service\"}[5m])), 1)",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "title": "P95 Latency (seconds)",
+          "type": "timeseries",
+          "gridPos": { "x": 15, "y": 0, "w": 9, "h": 6 },
+          "targets": [
+            {
+              "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job=\"python-ops-service\"}[5m])) by (le))",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "title": "Pod CPU Usage (cores)",
+          "type": "timeseries",
+          "gridPos": { "x": 0, "y": 6, "w": 12, "h": 6 },
+          "targets": [
+            {
+              "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"ops-demo\",pod=~\"python-ops-service.*\"}[5m])) by (pod)",
+              "refId": "A"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "title": "Pod Memory Usage (bytes)",
+          "type": "timeseries",
+          "gridPos": { "x": 12, "y": 6, "w": 12, "h": 6 },
+          "targets": [
+            {
+              "expr": "sum(container_memory_working_set_bytes{namespace=\"ops-demo\",pod=~\"python-ops-service.*\"}) by (pod)",
+              "refId": "A"
+            }
+          ]
+        }
+      ]
+    }

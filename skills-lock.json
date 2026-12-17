@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "skills": {
+    "advise-project-approach": {
+      "source": "AaravKashyap12/advise-project-approach",
+      "sourceType": "github",
+      "skillPath": "skills/advise-project-approach/SKILL.md",
+      "computedHash": "dda624f57f3ef078eee8db5fdda15d46daa931abd885d301ede3477825b6da77",
+      "installMode": "copy"
+    },
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "installMode": "copy"
+    },
+    "resume-tailor": {
+      "source": "nikhilvdev/job-search-pack",
+      "sourceType": "github",
+      "skillPath": "skills/resume-tailor/SKILL.md",
+      "computedHash": "f222b08bdaaaaaee0405263b294f3b5a2e5ac859079a07ff198d5e0a2aa7e414",
+      "installMode": "copy"
+    },
+    "vercel-react-best-practices": {
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299",
+      "installMode": "copy"
+    },
+    "web-design-guidelines": {
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "computedHash": "4f68ae07187fb0d1fb78c88b503d089da4cf5a9d9625d1f2e425b1590bf96d92",
+      "installMode": "copy"
+    }
+  }
+}
