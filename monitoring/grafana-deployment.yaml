@@ -55,7 +55,16 @@ spec:
             - name: datasource
               mountPath: /etc/grafana/provisioning/datasources/datasource.yaml
               subPath: datasource.yaml
+            - name: dashboards
+              mountPath: /etc/grafana/provisioning/dashboards/provider.yaml
+              subPath: provider.yaml
+            - name: dashboards
+              mountPath: /etc/grafana/dashboards
+              readOnly: true
       volumes:
+        - name: dashboards
+          configMap:
+            name: grafana-dashboards
         - name: datasource
           configMap:
             name: grafana-datasource

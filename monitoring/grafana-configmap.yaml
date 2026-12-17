@@ -19,6 +19,13 @@ metadata:
   name: grafana-dashboards
   namespace: ops-demo
 data:
+  provider.yaml: |
+    apiVersion: 1
+    providers:
+      - name: python-ops-service
+        type: file
+        options:
+          path: /etc/grafana/dashboards
   python-ops-service.json: |
     {
       "title": "Python Ops Service & Pod Resources",
@@ -43,7 +50,7 @@ data:
           "gridPos": { "x": 6, "y": 0, "w": 9, "h": 6 },
           "targets": [
             {
-              "expr": "sum(rate(http_requests_total{job=\"python-ops-service\",status=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total{job=\"python-ops-service\"}[5m])), 1)",
+              "expr": "(sum(rate(http_requests_total{job=\"python-ops-service\",status=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"python-ops-service\"}[5m])), 1e-12)",
               "refId": "A"
             }
           ]
@@ -63,6 +70,7 @@ data:
         {
           "id": 4,
           "title": "Pod CPU Usage (cores)",
+          "description": "Requires Prometheus to scrape kubelet cAdvisor metrics separately.",
           "type": "timeseries",
           "gridPos": { "x": 0, "y": 6, "w": 12, "h": 6 },
           "targets": [
@@ -75,6 +83,7 @@ data:
         {
           "id": 5,
           "title": "Pod Memory Usage (bytes)",
+          "description": "Requires Prometheus to scrape kubelet cAdvisor metrics separately.",
           "type": "timeseries",
           "gridPos": { "x": 12, "y": 6, "w": 12, "h": 6 },
           "targets": [

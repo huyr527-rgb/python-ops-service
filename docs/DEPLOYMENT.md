@@ -2,7 +2,11 @@
 
 本文记录项目从本地构建、Kubernetes 部署、前端监控控制台访问到服务器验收的完整流程。文档不包含任何密码、私钥、Token 或其他真实凭据。
 
-## 1. 部署架构
+当前仓库提供 Flask 服务、Prometheus、Alertmanager 和 Grafana。下文的 React 控制台、NodePort 30100、/api/* 和公网 Nginx 属于可选扩展，需另行提供前端、配套 API 和部署清单。仅部署本仓库时跳过相关步骤。
+
+Grafana 自动加载 Python Ops Service 仪表盘。默认 Prometheus 只抓取应用指标，Pod CPU 和内存面板需要额外采集 kubelet 的 cAdvisor 指标。可用 `kubectl -n ops-demo top pods` 查看即时用量。
+
+## 1. 含可选控制台的部署架构
 
 ```text
 浏览器
@@ -20,7 +24,7 @@
           └─ grafana                 指标可视化
 ```
 
-当前公网演示地址为：
+扩展环境的公网地址示例为：
 
 ```text
 http://47.108.204.14/
@@ -54,7 +58,7 @@ npm --version
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 pytest -q
 ```
 
@@ -62,13 +66,13 @@ pytest -q
 
 ```text
 GET /healthz
-GET /api/overview
-GET /api/metrics?range=30m&step=60s
-GET /api/alerts
-GET /api/release
+GET /readyz
+GET /livez
+GET /metrics
+GET /version
 ```
 
-### 3.2 前端
+### 3.2 前端（可选扩展）
 
 ```powershell
 Set-Location frontend
@@ -86,7 +90,7 @@ Set-Location ..
 后端镜像：
 
 ```powershell
-docker build -t python-ops-service:local .
+docker build -t python-ops-service:local ./app
 ```
 
 前端镜像：
@@ -114,8 +118,6 @@ kubectl kustomize deploy/overlays/cloud > deploy-rendered.yaml
 检查清单中是否存在：
 
 - `python-ops-service` Deployment 和 Service
-- `python-ops-console` Deployment 和 Service
-- 前端 NodePort `30100`
 - 后端 NodePort `30080`
 - Prometheus `30090`
 - Grafana `30300`
@@ -126,7 +128,6 @@ kubectl kustomize deploy/overlays/cloud > deploy-rendered.yaml
 ```powershell
 kubectl apply -k deploy/overlays/cloud
 kubectl -n ops-demo rollout status deployment/python-ops-service --timeout=180s
-kubectl -n ops-demo rollout status deployment/python-ops-console --timeout=180s
 ```
 
 ### 5.3 部署后检查
@@ -159,19 +160,15 @@ ssh -i $key root@47.108.204.14
 kubectl get nodes
 kubectl -n ops-demo get pods,svc,deploy
 kubectl -n ops-demo rollout status deploy/python-ops-service
-kubectl -n ops-demo rollout status deploy/python-ops-console
 ```
 
 ### 7.2 应用接口
 
 ```bash
 curl -fsS http://127.0.0.1:30080/healthz
-curl -fsS http://127.0.0.1:30080/api/overview
-curl -fsS http://127.0.0.1:30080/api/metrics?range=30m\&step=60s
-curl -fsS http://127.0.0.1:30080/api/alerts
-curl -fsS http://127.0.0.1:30080/api/release
-curl -fsS http://127.0.0.1:30100/
-curl -fsS http://127.0.0.1:30100/api/overview
+curl -fsS http://127.0.0.1:30080/readyz
+curl -fsS http://127.0.0.1:30080/metrics
+curl -fsS http://127.0.0.1:30080/version
 ```
 
 ### 7.3 Prometheus、Alertmanager 和资源指标
