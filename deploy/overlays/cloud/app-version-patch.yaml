@@ -10,4 +10,4 @@ spec:
         - name: app
           env:
             - name: APP_VERSION
-              value: a499df90a8a7f4d7b050adbfb02b2b84cc904bc1
+              value: 90ed30075712df19af2bc7e868674b3f5c10a74b
